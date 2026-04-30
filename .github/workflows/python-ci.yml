@@ -1,0 +1,24 @@
+version: '1.0'
+name: gacha-tdd-pipeline
+displayName: 原神抽卡逻辑TDD自动化流水线
+triggers:
+  trigger: auto
+  push:
+    branches:
+      include:
+        - develop
+stages:
+  - name: stage-ci
+    displayName: 语法与逻辑测试
+    strategy: naturally
+    trigger: auto
+    executor: []
+    steps:
+      - step: build@python
+        name: run-pytest
+        displayName: 执行测试拦截
+        pythonVersion: 3.9
+        commands:
+          - pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+          - flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          - pytest test_business_logic.py -v
